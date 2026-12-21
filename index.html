@@ -91,7 +91,7 @@ async function matchView(){
 (()=>{
 let map=null, pos={x:50,y:50}, others=[], keys=new Set(), last=0, sending=false, running=false, frame=0, tick=0;
 const palette=['#ef5350','#42a5f5','#66bb6a','#ab79df','#ffb74d','#26c6da','#ecedef'];
-function shade(id){let h=0;for(const c of id||'')h=(h*31+c.charCodeAt(0))>>>0;return palette[h%palette.length]}
+const colorHex={red:'#ef5350',blue:'#42a5f5',green:'#66bb6a',purple:'#ab79df',orange:'#ffb74d',cyan:'#26c6da',white:'#ecedef'};let chosenColors={};function shade(id){if(colorHex[chosenColors[id]])return colorHex[chosenColors[id]];let h=0;for(const c of id||'')h=(h*31+c.charCodeAt(0))>>>0;return palette[h%palette.length]}
 function stop(){running=false;cancelAnimationFrame(frame);clearInterval(tick);keys.clear();if(map)map.remove();map=null}
 function draw(){
  if(!running||!map||!map.isConnected){stop();return}
@@ -109,7 +109,7 @@ function draw(){
  for(const p of others)if(p.id!==player.id)person(p,false);person({...pos,id:player.id},true);
  frame=requestAnimationFrame(draw)
 }
-async function sync(){if(!running||sending)return;sending=true;try{await db.rpc('nwa_map_move',{px:pos.x,py:pos.y});const {data,error}=await db.rpc('nwa_map_players');if(!error&&data)others=data}finally{sending=false}}
+async function sync(){if(!running||sending)return;sending=true;try{const colors=await db.rpc('nwa_colors');if(colors.data)chosenColors=colors.data;await db.rpc('nwa_map_move',{px:pos.x,py:pos.y});const {data,error}=await db.rpc('nwa_map_players');if(!error&&data)others=data}finally{sending=false}}
 function mount(m){
  if(m.phase!=='tasks'||!m.alive){stop();return}
  window.nwaNames=Object.fromEntries((m.players||[]).map(p=>[p.id,p.name]));
@@ -127,4 +127,19 @@ const original=matchView;
 matchView=async function(){await original();if(!player)return;const {data:m,error}=await db.rpc('nwa_match_view');if(!error&&m)mount(m);else stop()};
 })();
 </script>
-</body></html>
+<script>
+(()=>{
+const names={red:'أحمر',blue:'أزرق',green:'أخضر',purple:'بنفسجي',orange:'برتقالي',cyan:'سماوي',white:'أبيض'};
+const hex={red:'#ef5350',blue:'#42a5f5',green:'#66bb6a',purple:'#ab79df',orange:'#ffb74d',cyan:'#26c6da',white:'#ecedef'};
+$('profile').onclick=async()=>{
+ const {data,error}=await db.rpc('nwa_colors');
+ detail('<h3>الملف الشخصي</h3><p id="profileName"></p><h4>لون الشخصية</h4><div id="colorChoices" class="actions"></div><p id="colorStatus" role="status"></p>');
+ $('profileName').textContent=player?.user_metadata?.username||'';
+ for(const [key,name] of Object.entries(names)){
+ const b=document.createElement('button');b.className='secondary';b.textContent=name+(data?.[player.id]===key?' ✓':'');b.style.borderBottom='5px solid '+hex[key];$('colorChoices').append(b);
+ b.onclick=async()=>{const r=await db.rpc('nwa_set_color',{chosen:key});if(r.error||!r.data){$('colorStatus').textContent='تعذر تغيير اللون أثناء المباراة.';return}for(const x of $('colorChoices').children)x.textContent=x.textContent.replace(' ✓','');b.textContent=name+' ✓';$('colorStatus').textContent='تم حفظ اللون.'};
+ }
+ if(error)$('colorStatus').textContent='تعذر تحميل الألوان.';
+};
+})();
+</script></body></html>
