@@ -19,6 +19,7 @@ async function roomView(){
  const start=document.createElement('button');start.className='primary';start.textContent='بدء المباراة';$('roomPlayers').after(start);
  start.onclick=async()=>{const {data:ok,error}=await db.rpc('nwa_start_match');if(!ok||error){start.textContent='يلزم 4 لاعبين على الأقل والمضيف فقط يبدأ';return}await matchView()};
  const render=async()=>{const {data:match}=await db.rpc('nwa_match_view');if(match){await matchView();return}const {data:d}=await db.rpc('room_lobby');if(!d){clearInterval(lobbyTimer);return;}if(!$('roomPlayers'))return;start.hidden=!d.host;const el=$('roomPlayers');el.replaceChildren();for(const p of d.players){const line=document.createElement('p');line.textContent=p.name+(p.host?' — المضيف':'');el.append(line)}};
+ const settingsButton=document.createElement('button');settingsButton.className='secondary';settingsButton.textContent='إعدادات الغرفة';settingsButton.hidden=!data.host;start.after(settingsButton);settingsButton.onclick=()=>$('settings').click();
  await render();clearInterval(lobbyTimer);lobbyTimer=setInterval(render,2500);
  $('leaveRoom').onclick=async()=>{const {error}=await db.rpc('leave_game_room');if(error)return;clearInterval(lobbyTimer);$('rooms').click()};return true;
 }
