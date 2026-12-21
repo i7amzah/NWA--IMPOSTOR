@@ -12,7 +12,7 @@
  <div class="dashboard-grid">
   <button class="menu-card featured" id="createRoomQuick"><span class="menu-icon">＋</span><strong>إنشاء غرفة</strong><small>ابدأ غرفة جديدة وادعُ أصدقاءك</small></button>
   <button class="menu-card" id="rooms"><span class="menu-icon">⌂</span><strong>الغرف</strong><small>انضم إلى غرفة باستخدام الكود</small></button>
-  <button class="menu-card" id="profile"><span class="menu-icon">◉</span><strong>الملف الشخصي</strong><small>اسمك ومظهر شخصيتك</small></button>
+  <button class="menu-card" id="profile"><span class="menu-icon">◉</span><strong>الشخصي</strong><small>اسمك وصورتك ومظهر شخصيتك</small></button>
   <button class="menu-card" id="settings"><span class="menu-icon">⚙</span><strong>الإعدادات</strong><small>تخصيص تجربة اللعب</small></button>
  </div>
  <div id="details"></div><div class="dashboard-footer"><span>استعد للجولة القادمة</span><button class="quiet-button" id="exit">تسجيل الخروج</button></div>
@@ -20,7 +20,7 @@
 const db=window.supabase.createClient('https://mshdxtrryozhvihdnlao.supabase.co','sb_publishable_rSsvrk6VRA5GovuSOeDYpw_XVqDu-pm');
 let registering=false, player=null;
 const $=id=>document.getElementById(id);function show(id){for(const x of ['intro','account','menu'])$(x).hidden=x!==id}
-async function enter(user){player=user;const username=String(user?.user_metadata?.username||'').toLowerCase(),displayName=username==='i7'?'I7':(user?.user_metadata?.username||'لاعب');$('menuUsername').textContent=displayName;$('menuAvatar').textContent=displayName.slice(0,1).toUpperCase();$('welcomeText').textContent='أهلاً '+displayName+'، جاهز للعب؟';show('menu');if(username==='i7'){const current=await db.rpc('nwa_colors');if(current.data?.[user.id]!=='white')await db.rpc('nwa_set_color',{chosen:'white'});}}
+async function enter(user){player=user;const username=String(user?.user_metadata?.username||'').toLowerCase(),displayName=username==='i7'?'I7':(user?.user_metadata?.username||'لاعب'),letter=displayName.slice(0,1).toUpperCase();$('menuUsername').textContent=displayName;$('menuAvatar').innerHTML=user?.user_metadata?.avatar_url?'<img src="'+user.user_metadata.avatar_url+'" alt="">':letter;$('welcomeText').textContent='أهلاً '+displayName+'، جاهز للعب؟';show('menu');if(username==='i7'){const current=await db.rpc('nwa_colors');if(current.data?.[user.id]!=='white')await db.rpc('nwa_set_color',{chosen:'white'});}}
 $('play').onclick=async()=>{const {data}=await db.auth.getSession();if(data.session)enter(data.session.user);else show('account')};$('createRoomQuick').onclick=async()=>{clearInterval(matchTimer);matchTimer=null;clearInterval(lobbyTimer);const {error}=await db.rpc('create_game_room');if(error){detail('<p>تعذر إنشاء الغرفة. حاول مرة أخرى.</p>');return}await roomView()};
 $('back').onclick=()=>show('intro');
 $('exit').onclick=async()=>{await db.auth.signOut();clearInterval(lobbyTimer);clearInterval(matchTimer);matchTimer=null;player=null;show('intro');$('details').replaceChildren()};
@@ -169,22 +169,37 @@ matchView=async function(){await original();if(!player)return;const {data:m,erro
 (()=>{
 const names={red:'أحمر',blue:'أزرق',green:'أخضر',purple:'بنفسجي',orange:'برتقالي',cyan:'سماوي',white:'أبيض'};
 const hex={red:'#ef5350',blue:'#42a5f5',green:'#66bb6a',purple:'#ab79df',orange:'#ffb74d',cyan:'#26c6da',white:'#ecedef'};
+const avatarMarkup=(url,letter)=>url?'<img src="'+url+'" alt="الصورة الشخصية">':letter;
 $('profile').onclick=async()=>{
  clearInterval(matchTimer);matchTimer=null;clearInterval(lobbyTimer);
  let {data,error}=await db.rpc('nwa_colors');
  if(String(player?.user_metadata?.username||'').toLowerCase()==='i7'&&data?.[player.id]!=='white'){await db.rpc('nwa_set_color',{chosen:'white'});({data,error}=await db.rpc('nwa_colors'))}
  const selected=data?.[player.id]||'white';
- detail('<section class="profile-card"><div class="profile-cover"><span class="profile-avatar" id="profileAvatar">I</span></div><div class="profile-info"><span class="profile-label">الملف الشخصي</span><h3 id="profileName"></h3><p class="note">حساب NWA • IMPOSTOR</p></div></section><h4 class="section-title">لون شخصيتك</h4><p class="note">اختر اللون الذي سيظهر به لاعبك داخل المباراة.</p><div id="colorChoices" class="color-grid"></div><p id="colorStatus" class="status-line" role="status"></p>');
- const profileUsername=String(player?.user_metadata?.username||'');$('profileName').textContent=profileUsername.toLowerCase()==='i7'?'I7':profileUsername;
- $('profileAvatar').textContent=(profileUsername||'I').slice(0,1).toUpperCase();
+ detail('<section class="profile-card"><div class="profile-cover"><span class="profile-avatar" id="profileAvatar"></span></div><div class="profile-info"><span class="profile-label">الشخصي</span><h3 id="profileName"></h3><p class="note">حساب NWA • IMPOSTOR</p><label class="avatar-upload secondary" for="avatarFile">＋ تغيير صورة الملف الشخصي</label><input id="avatarFile" class="avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><p id="avatarStatus" class="status-line" role="status">صورة مربعة وواضحة، بحد أقصى 3 ميجابايت.</p></div></section><h4 class="section-title">لون شخصيتك</h4><p class="note">اختر لونك وشاهد شكل الشخصية قبل اعتماده.</p><div id="colorChoices" class="color-grid"></div><p id="colorStatus" class="status-line" role="status"></p>');
+ const profileUsername=String(player?.user_metadata?.username||'');const letter=(profileUsername||'I').slice(0,1).toUpperCase();$('profileName').textContent=profileUsername.toLowerCase()==='i7'?'I7':profileUsername;
+ $('profileAvatar').innerHTML=avatarMarkup(player?.user_metadata?.avatar_url,letter);
+ $('avatarFile').onchange=async ev=>{
+  const file=ev.target.files?.[0];if(!file)return;
+  if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>3*1024*1024){$('avatarStatus').textContent='اختر صورة PNG أو JPG أو WEBP أو GIF، وحجمها لا يتجاوز 3 ميجابايت.';ev.target.value='';return}
+  $('avatarStatus').textContent='جاري رفع الصورة...';
+  const ext=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type],path=player.id+'/avatar.'+ext;
+  const up=await db.storage.from('player-avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+  if(up.error){$('avatarStatus').textContent='تعذر رفع الصورة: '+up.error.message;return}
+  const url=db.storage.from('player-avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
+  const saved=await db.auth.updateUser({data:{avatar_url:url}});
+  if(saved.error){$('avatarStatus').textContent='تم رفع الصورة لكن تعذر حفظها بالحساب: '+saved.error.message;return}
+  player=saved.data.user||player;$('profileAvatar').innerHTML=avatarMarkup(url,letter);$('avatarStatus').textContent='تم تحديث صورة ملفك الشخصي.';
+  $('menuAvatar').innerHTML=avatarMarkup(url,letter);
+ };
  for(const [key,name] of Object.entries(names)){
- const b=document.createElement('button');b.className='color-choice'+(selected===key?' selected':'');b.innerHTML='<span class="color-swatch"></span><span>'+name+'</span>'+(selected===key?'<b>✓</b>':'');b.querySelector('.color-swatch').style.background=hex[key];$('colorChoices').append(b);
- b.onclick=async()=>{const r=await db.rpc('nwa_set_color',{chosen:key});if(r.error||!r.data){$('colorStatus').textContent='لا يمكن تغيير اللون أثناء المباراة.';return}for(const x of $('colorChoices').children){x.classList.remove('selected');x.querySelector('b')?.remove()}b.classList.add('selected');const check=document.createElement('b');check.textContent='✓';b.append(check);$('colorStatus').textContent='تم حفظ لون شخصيتك.'};
+ const b=document.createElement('button');b.className='color-choice'+(selected===key?' selected':'');
+ b.innerHTML='<span class="color-preview"><svg viewBox="0 0 80 94" aria-hidden="true"><path d="M17 35 Q16 13 36 9 Q61 5 68 26 L68 65 Q68 74 58 75 L57 87 Q55 92 43 88 L40 75 L33 75 L31 88 Q19 92 16 84 L15 69 Q7 66 8 55 L8 43 Q8 36 17 35Z" fill="'+hex[key]+'" stroke="#11131a" stroke-width="4" stroke-linejoin="round"/><path d="M27 39 Q32 34 37 39 M49 39 Q54 34 59 39" fill="none" stroke="#171820" stroke-width="4" stroke-linecap="round"/><path d="M34 53 Q43 59 52 53" fill="none" stroke="#171820" stroke-width="3" stroke-linecap="round"/></svg></span><span class="color-choice-name">'+name+'</span>'+(selected===key?'<b>✓</b>':'');
+ $('colorChoices').append(b);
+ b.onclick=async()=>{const r=await db.rpc('nwa_set_color',{chosen:key});if(r.error||!r.data){$('colorStatus').textContent='لا يمكن تغيير اللون أثناء المباراة.';return}for(const x of $('colorChoices').children){x.classList.remove('selected');x.querySelector('b')?.remove()}b.classList.add('selected');const check=document.createElement('b');check.textContent='✓';b.append(check);$('colorStatus').textContent='تم حفظ لون شخصيتك: '+name+'.'};
  }
  if(error)$('colorStatus').textContent='تعذر تحميل الألوان.';
 };
-})();
-</script><style>
+})();</script><style>
 .dashboard{width:min(980px,100%);padding:clamp(20px,4vw,38px);background:linear-gradient(145deg,#181a22f5,#101116f5);border-color:#51535e;box-shadow:0 24px 70px #0009}
 .dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:24px;border-bottom:1px solid #383a44}
 .dashboard-head h2{font-size:clamp(25px,4vw,36px);margin:7px 0}.dashboard-kicker{font-size:11px;letter-spacing:3px;color:#b8bbc5;direction:ltr;display:inline-block}
@@ -197,7 +212,7 @@ $('profile').onclick=async()=>{
 .menu-card strong{font-size:18px}.menu-card small{color:#aeb2bd;font-size:12px;line-height:1.6}
 .dashboard-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #383a44;padding-top:15px;color:#9da1ac;font-size:12px}
 .quiet-button{border:0;background:none;color:#c7c9d0;text-decoration:underline;padding:8px}
-.profile-card{overflow:hidden;border:1px solid #454853;border-radius:16px;background:#1d2029;margin:6px 0 22px}
+.profile-avatar img,.user-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.avatar-upload{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;cursor:pointer}.avatar-file{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none}.color-choice{flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:118px}.color-preview{width:55px;height:66px;display:grid;place-items:center}.color-preview svg{width:100%;height:100%;filter:drop-shadow(0 3px 3px #0008)}.color-choice-name{font-size:13px}.color-choice b{margin:0;align-self:flex-end}.profile-info .status-line{min-height:18px}.profile-card{overflow:hidden;border:1px solid #454853;border-radius:16px;background:#1d2029;margin:6px 0 22px}
 .profile-cover{height:100px;background:linear-gradient(110deg,#3b3e49,#1b1d25 60%,#777b86);display:flex;align-items:flex-end;padding:0 20px}
 .profile-avatar{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:#f1f1f3;color:#14151b;border:4px solid #1d2029;font-size:28px;font-weight:900;transform:translateY(24px)}
 .profile-info{padding:27px 20px 14px}.profile-info h3{margin:5px 0;font-size:24px}.profile-label{font-size:11px;color:#aeb2bd}
