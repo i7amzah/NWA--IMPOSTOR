@@ -51,6 +51,7 @@ async function matchView(){
  for(const p of m.players||[]){const line=document.createElement('p');line.textContent=p.name+(p.alive?'':' — خارج الجولة')+(m.phase==='voting'&&p.voted?' — صوّت':'');area.append(line);
  if(m.phase==='voting'&&m.alive&&p.alive&&p.id!==player.id){const b=action('تصويت: '+p.name,()=>call('nwa_vote',{target_id:p.id}));b.disabled=(m.players||[]).some(x=>x.id===player.id&&x.voted)}}
  if(m.phase==='tasks'&&m.alive){
+ if(m.role==='impostor')for(const p of m.players||[])if(p.alive&&p.id!==player.id)action('إخراج '+p.name,()=>call('nwa_tag_player',{target_id:p.id}));
  action('اجتماع طارئ',()=>call('nwa_meeting'));
  if(m.role==='crew'){
  const taskArea=document.createElement('div');area.append(taskArea);
