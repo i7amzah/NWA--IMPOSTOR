@@ -60,11 +60,29 @@ async function matchView(){
  const taskArea=document.createElement('div');area.append(taskArea);
  db.rpc('nwa_task_list').then(({data:tasks,error})=>{
  if(error||!tasks||!taskArea.isConnected)return;
- const puzzles=[['كم يساوي 3 + 4؟',['5','7','9'],'7'],['اختر اللون الأزرق',['أحمر','أزرق','أخضر'],'أزرق'],['ما الرقم التالي: 2، 4، 6؟',['7','8','10'],'8']];
- for(const t of tasks){const b=document.createElement('button');b.className='secondary';b.textContent='مهمة '+t.number+(t.done?' ✓':'');b.disabled=t.done;b.onclick=()=>{
- const spots=[[17,18],[83,82],[50,50]];const spot=spots[t.number-1];if(window.nwaPosition&& (Math.abs(window.nwaPosition.x-spot[0])>9||Math.abs(window.nwaPosition.y-spot[1])>12)){ $('matchMsg').textContent='اقترب من علامة المهمة على الخريطة أولاً.';return;} $('matchMsg').textContent='';const [question,answers,correct]=puzzles[t.number-1];const panel=document.createElement('div');const q=document.createElement('p');q.textContent=question;panel.append(q);
- for(const a of answers){const choice=document.createElement('button');choice.className='secondary';choice.textContent=a;choice.onclick=async()=>{if(a!==correct){q.textContent='حاول مرة ثانية';return}const {data:ok,error}=await db.rpc('nwa_complete_task',{task_number:t.number});if(ok&&!error){panel.remove();b.disabled=true;b.textContent='مهمة '+t.number+' ✓';await matchView()}else q.textContent='تعذر إكمال المهمة'};panel.append(choice)}taskArea.replaceChildren(panel);
+
+ for(const t of tasks){
+ const b=document.createElement('button');b.className='secondary';b.textContent='مهمة '+t.number+(t.done?' ✓':'');b.disabled=t.done;
+ b.onclick=()=>{
+ const spots=[[17,18],[83,82],[50,50]],spot=spots[t.number-1];
+ if(window.nwaPosition&&(Math.abs(window.nwaPosition.x-spot[0])>9||Math.abs(window.nwaPosition.y-spot[1])>12)){$('matchMsg').textContent='اقترب من علامة المهمة على الخريطة أولاً.';return}
+ $('matchMsg').textContent='';
+ const panel=document.createElement('div'),q=document.createElement('p');panel.append(q);taskArea.replaceChildren(panel);
+ const add=(label,fn)=>{const c=document.createElement('button');c.className='secondary';c.textContent=label;c.onclick=fn;panel.append(c);return c};
+ const finish=async()=>{const {data:ok,error}=await db.rpc('nwa_complete_task',{task_number:t.number});if(ok&&!error){panel.remove();await matchView()}else q.textContent='تعذر إكمال المهمة، اقترب من العلامة وحاول مجدداً.'};
+ if(t.number===1){
+ let step=0;const seq=['أزرق','أحمر','أخضر'];q.textContent='إصلاح الأسلاك: اضغط الألوان بالترتيب: أزرق، أحمر، أخضر.';
+ for(const color of ['أحمر','أخضر','أزرق'])add(color,()=>{if(color!==seq[step]){step=0;q.textContent='حاول مجدداً: أزرق، أحمر، أخضر.';return}step++;q.textContent='تم توصيل '+step+' من 3';if(step===3)finish()});
+ }else if(t.number===2){
+ let next=1;q.textContent='تشغيل المحرك: اضغط الأرقام من 1 إلى 4 بالترتيب.';
+ for(const num of [3,1,4,2]){const c=add(String(num),()=>{if(num!==next){q.textContent='الرقم المطلوب: '+next;return}c.disabled=true;next++;q.textContent='تم تشغيل '+(next-1)+' من 4';if(next===5)finish()})}
+ }else{
+ q.textContent='معايرة الجهاز: اختر القيمة المطابقة للهدف 7.';
+ for(const num of [4,7,9])add(String(num),()=>{if(num===7)finish();else q.textContent='القيمة غير صحيحة، الهدف 7.'});
+ }
+ add('إغلاق المهمة',()=>{taskArea.replaceChildren();delete $('details').dataset.match;matchView()});
  };taskArea.append(b)}
+
  });
  }
  }
