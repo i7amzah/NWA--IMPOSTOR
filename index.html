@@ -7,11 +7,24 @@ const $=id=>document.getElementById(id);function show(id){for(const x of ['intro
 function enter(user){player=user;show('menu');}
 $('play').onclick=async()=>{const {data}=await db.auth.getSession();if(data.session)enter(data.session.user);else show('account')};
 $('back').onclick=()=>show('intro');
-$('exit').onclick=async()=>{await db.auth.signOut();player=null;show('intro');$('details').replaceChildren()};
+$('exit').onclick=async()=>{await db.auth.signOut();clearInterval(lobbyTimer);player=null;show('intro');$('details').replaceChildren()};
 $('toggleAccount').onclick=()=>{registering=!registering;$('usernameLabel').hidden=!registering;$('accountTitle').textContent=registering?'إنشاء حساب':'تسجيل الدخول';$('login').textContent=registering?'إنشاء الحساب':'دخول';$('toggleAccount').textContent=registering?'لدي حساب':'إنشاء حساب';$('message').textContent=''};
 $('login').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value,username=$('username').value.trim().toLowerCase();const msg=$('message');if(!email||!password){msg.textContent='أدخل البريد وكلمة المرور.';return}if(registering&&(!/^[a-z0-9_]{3,24}$/.test(username))){msg.textContent='اسم المستخدم من 3 إلى 24 حرفاً إنجليزياً أو رقماً أو شرطة سفلية.';return}if(registering&&password.length<6){msg.textContent='كلمة المرور يجب أن تكون 6 أحرف على الأقل.';return} $('login').disabled=true;try{const result=registering?await db.auth.signUp({email,password,options:{data:{username}}}):await db.auth.signInWithPassword({email,password});if(result.error){msg.textContent=registering?'تعذر إنشاء الحساب. تحقق من البيانات أو جرّب اسماً آخر.':'تعذر الدخول. تحقق من البريد وكلمة المرور.';return}if(result.data.session){msg.textContent='';$('password').value='';enter(result.data.user)}else{msg.textContent='تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.'}}catch(e){msg.textContent='تعذر الاتصال بالخادم، حاول مجدداً.'}finally{$('login').disabled=false}};
 function detail(html){$('details').innerHTML=html}
-$('rooms').onclick=()=>detail('<h3>الغرف</h3><p class="note">إنشاء الغرف والانضمام لها يحتاج ربط الخادم.</p>');
+let lobbyTimer=null;
+async function roomView(){
+ const {data,error}=await db.rpc('room_lobby'); if(error||!data)return false;
+ detail('<h3>غرفة الانتظار</h3><p id="roomCode"></p><div id="roomPlayers"></div><button class="secondary" id="leaveRoom">مغادرة الغرفة</button>');
+ $('roomCode').textContent='كود الغرفة: '+data.code;
+ const render=async()=>{const {data:d}=await db.rpc('room_lobby');if(!d){clearInterval(lobbyTimer);return;}if(!$('roomPlayers'))return;const el=$('roomPlayers');el.replaceChildren();for(const p of d.players){const line=document.createElement('p');line.textContent=p.name+(p.host?' — المضيف':'');el.append(line)}};
+ await render();clearInterval(lobbyTimer);lobbyTimer=setInterval(render,2500);
+ $('leaveRoom').onclick=async()=>{const {error}=await db.rpc('leave_game_room');if(error)return;clearInterval(lobbyTimer);$('rooms').click()};return true;
+}
+$('rooms').onclick=async()=>{clearInterval(lobbyTimer);if(await roomView())return;
+ detail('<h3>الغرف</h3><button class="primary" id="createRoom">إنشاء غرفة</button><label>كود الغرفة<input id="joinCode" maxlength="8" placeholder="كود الغرفة"></label><button class="secondary" id="joinRoom">انضمام</button><p id="roomMsg" role="status"></p>');
+ $('createRoom').onclick=async()=>{const {error}=await db.rpc('create_game_room');if(error){$('roomMsg').textContent='تعذر إنشاء الغرفة.';return}await roomView()};
+ $('joinRoom').onclick=async()=>{const {data,error}=await db.rpc('join_game_room',{room_code:$('joinCode').value});if(error||!data){$('roomMsg').textContent='الغرفة غير متاحة أو الكود غير صحيح.';return}await roomView()};
+};
 $('settings').onclick=()=>detail('<h3>إعدادات الغرفة</h3><label>الخريطة<select><option>الخريطة الأولى</option><option>الخريطة الثانية</option></select></label><label>عدد اللاعبين<input type="number" min="4" max="15" value="10"></label><label>عدد المحتالين<input type="number" min="1" max="3" value="1"></label><p class="note">إعدادات معاينة غير محفوظة.</p>');
 $('profile').onclick=()=>{detail('<h3>الملف الشخصي</h3><p id="profileName"></p><p class="note">الإحصائيات غير متاحة قبل ربط الحسابات.</p>');$('profileName').textContent=player?.user_metadata?.username||''};
 const colors=['#e34848','#4a8df0','#41bd83','#e5a33b','#ad70e4','#42c6cf','#e3e3e7'];let n=0;
