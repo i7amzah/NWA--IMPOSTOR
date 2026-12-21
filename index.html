@@ -112,10 +112,10 @@ function draw(){
 }
 async function sync(){if(!running||sending)return;sending=true;try{const colors=await db.rpc('nwa_colors');if(colors.data)chosenColors=colors.data;await db.rpc('nwa_map_move',{px:pos.x,py:pos.y});const {data,error}=await db.rpc('nwa_map_players');if(!error&&data)others=data}finally{sending=false}}
 function mount(m){
- if(m.phase!=='tasks'||!m.alive){stop();return}
+ if(m.phase!=='tasks'||!m.alive){stop();pos={x:50,y:50};return}
  window.nwaNames=Object.fromEntries((m.players||[]).map(p=>[p.id,p.name]));
  if(map&&map.isConnected)return;
- stop();pos={x:50,y:50};others=[];map=document.createElement('section');map.className='game-map';
+ stop();others=[];map=document.createElement('section');map.className='game-map';
  map.innerHTML='<h3>خريطة المحطة</h3><canvas width="800" height="500" aria-label="خريطة اللعبة"></canvas><p>تحرك بالأسهم أو الأزرار، واقترب من العلامات المرقمة لتنفيذ المهام.</p><div class="map-controls"><span></span><button data-dir="up">▲</button><span></span><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>';
  $('details').prepend(map);
  for(const b of map.querySelectorAll('button')){const d=b.dataset.dir;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(d)};b.onpointerup=b.onpointercancel=()=>keys.delete(d)}
