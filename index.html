@@ -69,7 +69,7 @@ async function matchView(){
  $('matchMsg').textContent='';
  const panel=document.createElement('div'),q=document.createElement('p');panel.append(q);taskArea.replaceChildren(panel);
  const add=(label,fn)=>{const c=document.createElement('button');c.className='secondary';c.textContent=label;c.onclick=fn;panel.append(c);return c};
- const finish=async()=>{const {data:ok,error}=await db.rpc('nwa_complete_task',{task_number:t.number});if(ok&&!error){panel.remove();await matchView()}else q.textContent='تعذر إكمال المهمة، اقترب من العلامة وحاول مجدداً.'};
+ const finish=async()=>{const {data:ok,error}=await db.rpc('nwa_complete_task',{task_number:t.number});if(ok&&!error){panel.remove();delete $('details').dataset.match;await matchView()}else q.textContent='تعذر إكمال المهمة، اقترب من العلامة وحاول مجدداً.'};
  if(t.number===1){
  let step=0;const seq=['أزرق','أحمر','أخضر'];q.textContent='إصلاح الأسلاك: اضغط الألوان بالترتيب: أزرق، أحمر، أخضر.';
  for(const color of ['أحمر','أخضر','أزرق'])add(color,()=>{if(color!==seq[step]){step=0;q.textContent='حاول مجدداً: أزرق، أحمر، أخضر.';return}step++;q.textContent='تم توصيل '+step+' من 3';if(step===3)finish()});
