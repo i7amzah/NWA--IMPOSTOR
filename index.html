@@ -65,10 +65,15 @@ async function matchView(){
  });
  }
  }
- if(m.phase==='voting'&&m.alive){const b=action('تخطي التصويت',()=>call('nwa_vote',{target_id:null}));b.disabled=(m.players||[]).some(x=>x.id===player.id&&x.voted)}
+ if(m.phase==='voting'&&m.alive){
+ const chat=document.createElement('section');chat.innerHTML='<h4>شات الاجتماع</h4><div id="meetingMessages" style="max-height:180px;overflow:auto"></div><input id="meetingInput" maxlength="200" placeholder="اكتب رسالة"><button class="secondary" id="sendMeeting">إرسال</button><p id="chatStatus"></p>';area.append(chat);
+ const refreshChat=async()=>{const {data,error}=await db.rpc('nwa_chat_read');if(error||!$('meetingMessages'))return;const box=$('meetingMessages');const sig=JSON.stringify(data);if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.replaceChildren();for(const msg of data||[]){const line=document.createElement('p');line.textContent=msg.name+': '+msg.body;box.append(line)}box.scrollTop=box.scrollHeight};
+ refreshChat();$('sendMeeting').onclick=async()=>{const input=$('meetingInput');const message=input.value.trim();if(!message)return;const {data,error}=await db.rpc('nwa_chat_send',{message_text:message});if(error||!data){$('chatStatus').textContent='تعذر الإرسال، حاول بعد قليل.';return}input.value='';$('chatStatus').textContent='';await refreshChat()};
+ const b=action('تخطي التصويت',()=>call('nwa_vote',{target_id:null}));b.disabled=(m.players||[]).some(x=>x.id===player.id&&x.voted)}
  if(m.phase==='finished')action('مغادرة المباراة',async()=>{const {error}=await db.rpc('leave_game_room');if(error)return;clearInterval(matchTimer);matchTimer=null;delete $('details').dataset.match;$('rooms').click()});
  }
  if(!matchTimer)matchTimer=setInterval(matchView,2500);
+ if(m.phase==='voting'&&$('meetingMessages')){const {data}=await db.rpc('nwa_chat_read');const box=$('meetingMessages');if(box&&data){const sig=JSON.stringify(data);if(box.dataset.sig!==sig){box.dataset.sig=sig;box.replaceChildren();for(const msg of data){const line=document.createElement('p');line.textContent=msg.name+': '+msg.body;box.append(line)}box.scrollTop=box.scrollHeight}}}
  }finally{matchBusy=false}
 }
 
