@@ -16,7 +16,9 @@ async function roomView(){
  const {data,error}=await db.rpc('room_lobby'); if(error||!data)return false;
  detail('<h3>غرفة الانتظار</h3><p id="roomCode"></p><div id="roomPlayers"></div><button class="secondary" id="leaveRoom">مغادرة الغرفة</button>');
  $('roomCode').textContent='كود الغرفة: '+data.code;
- const render=async()=>{const {data:d}=await db.rpc('room_lobby');if(!d){clearInterval(lobbyTimer);return;}if(!$('roomPlayers'))return;const el=$('roomPlayers');el.replaceChildren();for(const p of d.players){const line=document.createElement('p');line.textContent=p.name+(p.host?' — المضيف':'');el.append(line)}};
+ const start=document.createElement('button');start.className='primary';start.textContent='بدء المباراة';$('roomPlayers').after(start);
+ start.onclick=async()=>{const {data:ok,error}=await db.rpc('nwa_start_match');if(!ok||error){start.textContent='يلزم 4 لاعبين على الأقل والمضيف فقط يبدأ';return}await matchView()};
+ const render=async()=>{const {data:match}=await db.rpc('nwa_match_view');if(match){await matchView();return}const {data:d}=await db.rpc('room_lobby');if(!d){clearInterval(lobbyTimer);return;}if(!$('roomPlayers'))return;start.hidden=!d.players.some(p=>p.host&&p.name===player?.user_metadata?.username);const el=$('roomPlayers');el.replaceChildren();for(const p of d.players){const line=document.createElement('p');line.textContent=p.name+(p.host?' — المضيف':'');el.append(line)}};
  await render();clearInterval(lobbyTimer);lobbyTimer=setInterval(render,2500);
  $('leaveRoom').onclick=async()=>{const {error}=await db.rpc('leave_game_room');if(error)return;clearInterval(lobbyTimer);$('rooms').click()};return true;
 }
@@ -29,4 +31,31 @@ $('settings').onclick=()=>detail('<h3>إعدادات الغرفة</h3><label>ا�
 $('profile').onclick=()=>{detail('<h3>الملف الشخصي</h3><p id="profileName"></p><p class="note">الإحصائيات غير متاحة قبل ربط الحسابات.</p>');$('profileName').textContent=player?.user_metadata?.username||''};
 const colors=['#e34848','#4a8df0','#41bd83','#e5a33b','#ad70e4','#42c6cf','#e3e3e7'];let n=0;
 function spawn(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let el=document.createElement('div'),c=colors[Math.floor(Math.random()*colors.length)],reverse=Math.random()<.5;el.className='walker'+(reverse?' reverse':'');el.style.top=(n++%3===0?72:48+Math.random()*42)+'%';el.style.setProperty('--duration',(9+Math.random()*6)+'s');el.innerHTML='<svg viewBox="0 0 80 94" xmlns="http://www.w3.org/2000/svg"><path d="M17 35 Q16 13 36 9 Q61 5 68 26 L68 65 Q68 74 58 75 L57 87 Q55 92 43 88 L40 75 L33 75 L31 88 Q19 92 16 84 L15 69 Q7 66 8 55 L8 43 Q8 36 17 35Z" fill="'+c+'" stroke="#14151b" stroke-width="5" stroke-linejoin="round"/><path d="M19 39 Q17 16 38 14" fill="none" stroke="white" opacity=".32" stroke-width="5" stroke-linecap="round"/><path d="M42 26 Q53 20 68 27 Q77 31 74 42 Q72 49 61 49 L44 47 Q36 44 37 36 Q37 29 42 26Z" fill="#93c9df" stroke="#14151b" stroke-width="5"/><path d="M46 30 Q57 26 66 31" fill="none" stroke="#e2f7ff" stroke-width="4" stroke-linecap="round"/></svg>'; $('walkers').append(el);el.addEventListener('animationend',()=>el.remove(),{once:true})}spawn();setInterval(spawn,3500);
+
+let matchTimer=null, matchBusy=false;
+async function matchView(){
+ if(matchBusy)return;matchBusy=true;
+ try{
+ const {data:m,error}=await db.rpc('nwa_match_view');if(error||!m)return;
+ clearInterval(lobbyTimer);
+ const signature=JSON.stringify(m);
+ if($('details').dataset.match!==signature){
+ $('details').dataset.match=signature;
+ detail('<h3 id="matchTitle"></h3><p id="roleText"></p><p id="matchInfo"></p><div id="matchActions"></div><p id="matchMsg" role="status"></p>');
+ $('matchTitle').textContent='المباراة — الجولة '+m.round;
+ $('roleText').textContent='دورك: '+(m.role==='impostor'?'المحتال':'الطاقم')+(m.alive?'':' — خارج الجولة');
+ $('matchInfo').textContent=m.phase==='finished'?'الفائز: '+(m.winner==='crew'?'الطاقم':'المحتال'):m.phase==='voting'?'مرحلة التصويت':'مرحلة اللعب';
+ const area=$('matchActions');
+ function action(label,fn){const b=document.createElement('button');b.className='secondary';b.textContent=label;b.onclick=fn;area.append(b);return b}
+ async function call(name,args={}){const {data,error}=await db.rpc(name,args);if(error||!data){$('matchMsg').textContent='تعذر تنفيذ العملية، حاول مجدداً.';return}await matchView()}
+ for(const p of m.players||[]){const line=document.createElement('p');line.textContent=p.name+(p.alive?'':' — خارج الجولة')+(m.phase==='voting'&&p.voted?' — صوّت':'');area.append(line);
+ if(m.phase==='voting'&&m.alive&&p.alive&&p.id!==player.id){const b=action('تصويت: '+p.name,()=>call('nwa_vote',{target_id:p.id}));b.disabled=(m.players||[]).some(x=>x.id===player.id&&x.voted)}}
+ if(m.phase==='tasks'&&m.alive)action('اجتماع طارئ',()=>call('nwa_meeting'));
+ if(m.phase==='voting'&&m.alive){const b=action('تخطي التصويت',()=>call('nwa_vote',{target_id:null}));b.disabled=(m.players||[]).some(x=>x.id===player.id&&x.voted)}
+ if(m.phase==='finished')action('مغادرة المباراة',async()=>{const {error}=await db.rpc('leave_game_room');if(error)return;clearInterval(matchTimer);delete $('details').dataset.match;$('rooms').click()});
+ }
+ if(!matchTimer)matchTimer=setInterval(matchView,2500);
+ }finally{matchBusy=false}
+}
+
 </script></body></html>
