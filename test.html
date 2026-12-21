@@ -2,57 +2,138 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NWA • IMPOSTOR — TEST</title>
+<title>NWA • IMPOSTOR — Playable Test</title>
 <style>
-:root{color-scheme:dark;--bg:#08090d;--panel:#14171e;--line:#303640;--muted:#9ca5b2;--white:#f4f6f8;--red:#ef5350;--blue:#42a5f5;--green:#66bb6a;--orange:#ffb74d;--cyan:#26c6da;--purple:#ab79df}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#252b35 0,transparent 55%),var(--bg);color:var(--white);font:15px/1.7 system-ui,Arial,sans-serif;min-height:100vh}
-.wrap{max-width:1000px;margin:auto;padding:24px 16px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.brand{font-weight:900;letter-spacing:2px;font-size:20px}.tag{border:1px solid #8c7544;color:#f4d58a;background:#2c2518;padding:4px 10px;border-radius:99px;font-size:12px}
-.panel{background:linear-gradient(145deg,#181c24,#101218);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 55px #0007}.heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.muted{color:var(--muted)}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,5vw,38px);line-height:1.2}h2{font-size:23px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button{border:1px solid #424a57;background:#252b35;color:white;border-radius:12px;padding:11px 16px;font:inherit;cursor:pointer;transition:.15s}button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:#e9edf2;color:#101318;border-color:#fff;font-weight:800}.danger{border-color:#783c3c;background:#351c20}.code{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#0b0d12;border:1px solid #333b47;border-radius:13px;padding:12px 14px;margin:18px 0}.code strong{font-size:22px;letter-spacing:4px;min-width:90px;text-align:center}.icon{padding:7px 11px;min-width:42px}
-.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0}.player{border:1px solid var(--line);border-radius:14px;background:#0d1016;padding:13px;display:flex;align-items:center;gap:10px}.avatar{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;color:#111;font-weight:900;flex:none}.player small{display:block;color:var(--muted)}.host{font-size:10px;color:#d5dbe3;border:1px solid #525b68;border-radius:6px;padding:1px 5px}
-.stats{display:flex;gap:9px;flex-wrap:wrap}.stat{padding:7px 12px;border:1px solid var(--line);border-radius:10px;color:#d8dde4;background:#0d1016}
-.map{background:#10151c;border:1px solid #39424e;border-radius:16px;padding:12px;margin:18px 0;overflow:hidden}.map-grid{height:285px;position:relative;border-radius:10px;background:linear-gradient(#252c35 1px,transparent 1px),linear-gradient(90deg,#252c35 1px,transparent 1px),#171d25;background-size:25px 25px;overflow:hidden}.room{position:absolute;border:2px solid #6d7888;background:#353f4b;border-radius:10px;padding:7px 13px;font-size:12px;color:#e3e8ef}.r1{top:8%;right:5%}.r2{top:8%;left:5%}.r3{bottom:8%;right:5%}.r4{bottom:8%;left:5%}.r5{top:37%;left:38%}.dot{position:absolute;width:25px;height:32px;border:2px solid #fff;border-radius:9px 9px 7px 7px;display:grid;place-items:center;font-size:9px;color:#111;font-weight:900;box-shadow:0 4px 10px #0008}.d1{top:44%;left:49%}.d2{top:22%;left:23%}.d3{top:65%;left:76%}.d4{top:70%;left:31%}.d5{top:30%;left:70%}
-.tasklist,.actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.task{flex:1;min-width:170px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#0c1016}.task.done{border-color:#42734d;color:#9bd4a5}.chat{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:12px;background:#0c1016}.messages{max-height:160px;overflow:auto}.messages p{margin:5px 0}.chat input{width:min(100%,500px);padding:11px;border-radius:10px;border:1px solid #454e5b;background:#171c24;color:white;font:inherit}
-.hidden{display:none!important}.note{border-right:3px solid #7c8797;padding:8px 12px;color:#b8c1cd;background:#11151b;border-radius:8px;margin-top:14px}
-@media(max-width:600px){.wrap{padding:15px 11px 40px}.panel{padding:16px}.top{align-items:flex-start}.map-grid{height:240px}.room{font-size:10px;padding:5px 8px}}
+:root{color-scheme:dark;--bg:#080a0f;--panel:#151a22;--line:#343d49;--muted:#aab3c0;--white:#f5f7fa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#252d38,#080a0f 60%);color:var(--white);font:15px/1.6 system-ui,Tahoma,Arial;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1250px;margin:auto;padding:14px 18px}.brand{font-weight:950;letter-spacing:2px;direction:ltr}.tag{font-size:12px;border:1px solid #657080;border-radius:99px;padding:4px 10px;color:#d5dbe3}
+main{max-width:1250px;margin:auto;padding:0 14px 28px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px}.stage{background:#111720;border:1px solid var(--line);border-radius:17px;padding:10px;min-width:0}.hud{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:3px 5px 10px;flex-wrap:wrap}.hud strong{font-size:17px}.hud span{color:#c4ccd6;font-size:13px}.canvas-wrap{position:relative;border-radius:11px;overflow:hidden;background:#18212b}canvas{display:block;width:100%;height:auto;touch-action:none}.side{display:flex;flex-direction:column;gap:12px}.card{background:linear-gradient(145deg,#191f29,#11161e);border:1px solid var(--line);border-radius:15px;padding:14px}.card h3{font-size:15px;margin:0 0 9px}.muted{color:var(--muted);font-size:13px}.task{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #29313c;font-size:13px}.task:last-child{border:0}.task.done{color:#81d49a}.task button,button{border:1px solid #4a5665;background:#27313e;color:#fff;border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer}.task button{padding:4px 9px;font-size:12px}.primary{background:#eef1f5;color:#10151c;border-color:#fff;font-weight:800}.danger{background:#3a2026;border-color:#78434b}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{flex:1;min-width:90px}.player{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px}.swatch{width:13px;height:13px;border-radius:4px;box-shadow:0 0 0 1px #ffffff55}.status{min-height:40px;padding:9px 11px;background:#0b1118;border:1px solid #303b48;border-radius:10px;color:#d4dce6;font-size:13px;margin-top:10px}.overlay{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:15px;z-index:5}.modal{width:min(480px,100%);background:#171e28;border:1px solid #586575;border-radius:17px;padding:20px;box-shadow:0 24px 80px #000c}.modal h2{margin:0 0 8px}.modal p{color:#c0cad5}.modal .actions{margin-top:14px}.hidden{display:none!important}.mobile-controls{display:none;grid-template-columns:repeat(3,48px);gap:5px;justify-content:center;padding:12px}.mobile-controls button{height:43px;touch-action:none}.key{display:inline-block;border:1px solid #586575;border-radius:5px;padding:0 5px;margin:0 2px;font-size:11px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side .card:first-child{grid-column:1/-1}}
+@media(max-width:540px){header{padding:10px 12px}.tag{font-size:10px}.side{grid-template-columns:1fr}.mobile-controls{display:grid}.stage{padding:6px}.hud strong{font-size:14px}}
 </style>
 </head>
-<body><main class="wrap">
-<header class="top"><div class="brand">NWA • IMPOSTOR</div><span class="tag">نسخة تجريبية — لا تحفظ بيانات</span></header>
-<section class="panel" id="lobby">
-<div class="heading"><div><p class="muted">غرفة انتظار تجريبية</p><h1>جاهزين نبدأ؟</h1></div><div class="stats"><span class="stat">6 / 15 لاعبين</span><span class="stat">المضيف: i7</span></div></div>
-<div class="code"><span>كود الغرفة:</span><strong id="roomCode">••••••</strong><button class="icon" id="eye" title="إظهار الكود" aria-label="إظهار الكود">👁</button><button id="copy">نسخ الكود</button></div>
-<p class="muted" id="codeNote">الكود مخفي افتراضياً حتى يكون مناسباً للبث.</p>
-<h2>اللاعبون</h2><div class="players" id="players"></div>
-<div class="row"><button class="primary" id="start">بدء المباراة التجريبية</button><button id="add">إضافة لاعب تجريبي</button><button id="reset">إعادة ضبط التجربة</button></div>
-<p class="note">هذه غرفة وهمية مستقلة عن حسابات اللاعبين والغرف الحقيقية. تقدر تجرب الأزرار وتشوف واجهة المباراة بدون ما يدخل أي لاعب فعلي.</p>
+<body>
+<header><div class="brand">NWA • IMPOSTOR</div><span class="tag">نسخة لعب فعلية تجريبية · لاعب محلي + شخصيات آلية</span></header>
+<main>
+<div class="layout">
+<section class="stage">
+ <div class="hud"><strong id="roomName">CAFETERIA · الكافتيريا</strong><span id="phase">مرحلة التجول — الجولة 1</span></div>
+ <div class="canvas-wrap"><canvas id="game" width="1100" height="720" aria-label="خريطة اللعبة"></canvas></div>
+ <div class="mobile-controls" id="pad">
+  <span></span><button data-dir="up">▲</button><span></span><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
+ </div>
+ <div class="muted" style="padding:5px 7px">التحكم: <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> أو الأسهم — اقترب من علامة المهمة واضغط E للتفاعل.</div>
+ <div class="status" id="status" role="status">أهلاً بك! تحرّك في المحطة وتفقّد المهام.</div>
 </section>
-<section class="panel hidden" id="game">
-<div class="heading"><div><p class="muted">المباراة التجريبية</p><h1 id="phaseTitle">الجولة 1 — مرحلة اللعب</h1></div><span class="tag" id="role">دورك: الطاقم</span></div>
-<div class="stats"><span class="stat" id="alive">الأحياء: 6</span><span class="stat">الخريطة: NWA Station</span><span class="stat" id="round">الجولة 1</span></div>
-<div class="map"><div class="map-grid"><span class="room r1">المختبر</span><span class="room r2">المحرك</span><span class="room r3">المخزن</span><span class="room r4">التحكم</span><span class="room r5">القاعة</span><i class="dot d1" style="background:#ecedef">i7</i><i class="dot d2" style="background:#ef5350">R</i><i class="dot d3" style="background:#42a5f5">M</i><i class="dot d4" style="background:#66bb6a">A</i><i class="dot d5" style="background:#ffb74d">K</i></div></div>
-<h2>اللاعبون</h2><div class="players" id="gamePlayers"></div>
-<div id="tasks"><h2>المهام</h2><div class="tasklist"><button class="task" data-task="0">إصلاح الأسلاك <small>اضغط لإكمال المهمة</small></button><button class="task" data-task="1">تشغيل المحرك <small>اضغط لإكمال المهمة</small></button><button class="task" data-task="2">معايرة الجهاز <small>اضغط لإكمال المهمة</small></button></div></div>
-<div class="actions"><button id="meeting" class="primary">اجتماع طارئ</button><button id="switchRole">معاينة دور المحتال</button><button id="backLobby">العودة لغرفة الانتظار</button></div>
-<div id="meetingPanel" class="hidden"><h2>اجتماع طارئ — التصويت</h2><p class="muted">اختر لاعباً لتصويت تجريبي. النتيجة لا تؤثر على أي حساب حقيقي.</p><div class="actions" id="votes"></div><div class="chat"><h3>شات الاجتماع</h3><div class="messages" id="messages"><p><b>Rayan:</b> وين كنتوا؟</p><p><b>Malik:</b> كنت عند المختبر.</p><p><b>i7:</b> خلونا نسمع من الكل.</p></div><div class="row"><input id="chatInput" maxlength="120" placeholder="اكتب رسالة تجريبية"><button id="send">إرسال</button></div></div></div>
-<p id="status" class="note" aria-live="polite">تحرك داخل الخريطة وجرب المهام والاجتماع.</p>
-</section>
+<aside class="side">
+ <section class="card"><h3>قائمة المهام</h3><div id="tasks"></div><div class="muted" id="taskCount">0 / 5 مكتملة</div></section>
+ <section class="card"><h3>اللاعبون</h3><div id="players"></div></section>
+ <section class="card"><h3>إجراءات المباراة</h3><div class="actions"><button class="primary" id="use">تفاعل · E</button><button id="report">اجتماع طارئ</button><button class="danger" id="sabotage">تخريب</button></div><p class="muted" id="roleText">دورك: طاقم</p></section>
+ <section class="card"><h3>إعدادات التجربة</h3><div class="actions"><button id="role">تبديل الدور</button><button id="reset">إعادة الجولة</button></div><p class="muted">الشخصيات الأخرى آلية للتجربة المحلية. لا توجد حسابات أو بيانات حقيقية في هذه الصفحة.</p></section>
+</aside>
+</div>
 </main>
+<div class="overlay hidden" id="modal"><div class="modal"><h2 id="modalTitle">مهمة</h2><p id="modalText"></p><div class="actions" id="modalActions"></div></div></div>
 <script>
-const demo=[{name:'i7',color:'#ecedef',host:true},{name:'Rayan',color:'#ef5350'},{name:'Malik',color:'#42a5f5'},{name:'Ameer',color:'#66bb6a'},{name:'Kasper',color:'#ffb74d'},{name:'Fares',color:'#26c6da'}];
-let players=demo.map(x=>({...x})),visible=false,role='crew',round=1,completed=0;
-const $=id=>document.getElementById(id);
-function renderPlayers(target,list=players){$(target).replaceChildren();list.forEach(p=>{const el=document.createElement('div');el.className='player';const av=document.createElement('span');av.className='avatar';av.style.background=p.color;av.textContent=p.name.slice(0,1).toUpperCase();const info=document.createElement('span');info.textContent=p.name;if(p.host){const h=document.createElement('small');h.textContent='المضيف';info.append(h)}el.append(av,info);$(target).append(el)})}
-function render(){renderPlayers('players');renderPlayers('gamePlayers')}
-function showCode(){visible=!visible;$('roomCode').textContent=visible?'NWA731':'••••••';$('eye').textContent=visible?'🙈':'👁';$('eye').title=visible?'إخفاء الكود':'إظهار الكود';$('codeNote').textContent=visible?'الكود ظاهر — أخفه قبل مشاركة البث.':'الكود مخفي افتراضياً حتى يكون مناسباً للبث.'}
-$('eye').onclick=showCode;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText('NWA731');$('codeNote').textContent='تم نسخ الكود التجريبي.'}catch{$('codeNote').textContent='الكود التجريبي: NWA731'}};
-$('add').onclick=()=>{if(players.length>=10)return;$('status')?.textContent;const names=['Zaid','Omar','Sami','Nour'];const name=names.find(n=>!players.some(p=>p.name===n))||'Guest'+(players.length+1);const colors=['#ab79df','#ffb74d','#26c6da'];players.push({name,color:colors[players.length%3]});render();document.querySelector('.stats .stat').textContent=players.length+' / 15 لاعبين'};
-$('reset').onclick=()=>{players=demo.map(x=>({...x}));$('lobby').classList.remove('hidden');$('game').classList.add('hidden');visible=false;$('roomCode').textContent='••••••';$('eye').textContent='👁';$('eye').title='إظهار الكود';$('codeNote').textContent='الكود مخفي افتراضياً حتى يكون مناسباً للبث.';$('status').textContent='تمت إعادة ضبط التجربة.';round=1;completed=0;role='crew';render();document.querySelector('.stats .stat').textContent='6 / 15 لاعبين'};
-$('start').onclick=()=>{if(players.length<4)return;$('lobby').classList.add('hidden');$('game').classList.remove('hidden');$('meetingPanel').classList.add('hidden');$('tasks').classList.remove('hidden');$('phaseTitle').textContent='الجولة 1 — مرحلة اللعب';$('role').textContent='دورك: الطاقم';$('status').textContent='بدأت المباراة! أكمل المهام أو جرّب الاجتماع الطارئ.';render();};
-document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;b.classList.add('done');b.textContent=b.textContent.split(' ')[0]+' ✓ — اكتملت';completed++;$('status').textContent='أنجزت '+completed+' من 3 مهام تجريبية.';if(completed===3)$('status').textContent='اكتملت كل المهام التجريبية!'});
-$('meeting').onclick=()=>{$('meetingPanel').classList.toggle('hidden');$('tasks').classList.add('hidden');$('phaseTitle').textContent='الجولة '+round+' — اجتماع وتصويت';$('status').textContent='وقت النقاش! اختر لاعباً لتجربة التصويت.';$('votes').replaceChildren();players.filter(p=>p.name!=='i7').forEach(p=>{const b=document.createElement('button');b.textContent='تصويت: '+p.name;b.onclick=()=>{$('status').textContent='صوّتّ على '+p.name+' (نتيجة تجريبية).';$('votes').querySelectorAll('button').forEach(x=>x.disabled=true)};$('votes').append(b)});};
-$('switchRole').onclick=()=>{role=role==='crew'?'impostor':'crew';$('role').textContent='دورك: '+(role==='crew'?'الطاقم':'المحتال');$('status').textContent=role==='impostor'?'معاينة المحتال: تظهر لك خيارات استهداف اللاعبين والاجتماع.':'رجعت لمعاينة دور الطاقم ومهامه.';if(role==='impostor'){$('tasks').classList.add('hidden');$('meetingPanel').classList.add('hidden');$('votes').replaceChildren();players.filter(p=>p.name!=='i7').forEach(p=>{const b=document.createElement('button');b.textContent='استهداف '+p.name;b.onclick=()=>{$('status').textContent='تمت معاينة خيار استهداف '+p.name+' — لن يتأثر لاعب حقيقي.'};$('votes').append(b)});$('meetingPanel').classList.remove('hidden');$('meetingPanel').querySelector('h2').textContent='خيارات المحتال — معاينة';$('meetingPanel').querySelector('p').textContent='هذه أزرار عرض تجريبية فقط.';}else{$('meetingPanel').classList.add('hidden');$('tasks').classList.remove('hidden');$('meetingPanel').querySelector('h2').textContent='اجتماع طارئ — التصويت';$('meetingPanel').querySelector('p').textContent='اختر لاعباً لتصويت تجريبي. النتيجة لا تؤثر على أي حساب حقيقي.'}};
-$('send').onclick=()=>{const input=$('chatInput'),msg=input.value.trim();if(!msg)return;const p=document.createElement('p');const b=document.createElement('b');b.textContent='i7: ';p.append(b,document.createTextNode(msg));$('messages').append(p);input.value='';$('messages').scrollTop=$('messages').scrollHeight};
-$('backLobby').onclick=()=>{$('game').classList.add('hidden');$('lobby').classList.remove('hidden');$('status').textContent='رجعت إلى غرفة الانتظار التجريبية.'};
-render();
-</script></body></html>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
+const W=1100,H=720;
+const colors=['#e9edf2','#e94b54','#3d9be9','#55bd78','#e5a54b','#25b8c6','#a67be0','#d66aa4'];
+const names=['i7','Rayan','Malik','Ameer','Kasper','Fares'];
+const rooms=[
+ {name:'CAFETERIA · الكافتيريا',x:380,y:205,w:340,h:260},
+ {name:'MEDBAY · العيادة',x:95,y:55,w:205,h:155},
+ {name:'UPPER ENGINE · المحرك العلوي',x:95,y:260,w:205,h:155},
+ {name:'REACTOR · المفاعل',x:95,y:465,w:205,h:165},
+ {name:'SECURITY · الأمن',x:380,y:505,w:155,h:145},
+ {name:'ELECTRICAL · الكهرباء',x:565,y:505,w:155,h:145},
+ {name:'STORAGE · المخزن',x:785,y:505,w:220,h:145},
+ {name:'ADMIN · الإدارة',x:785,y:300,w:220,h:155},
+ {name:'NAVIGATION · الملاحة',x:800,y:55,w:205,h:165},
+ {name:'WEAPONS · الأسلحة',x:565,y:55,w:155,h:145}
+];
+// Corridor rectangles connect the rooms, making a continuous walkable station.
+const paths=[
+{x:285,y:100,w:540,h:75},{x:285,y:310,w:115,h:80},{x:285,y:535,w:115,h:65},
+{x:480,y:430,w:75,h:150},{x:665,y:430,w:75,h:150},{x:700,y:335,w:120,h:75},
+{x:700,y:100,w:130,h:75},{x:900,y:205,w:75,h:110},{x:185,y:200,w:75,h:75},
+{x:185,y:410,w:75,h:75}
+];
+const walk=[...rooms,...paths].map(r=>({x:r.x,y:r.y,w:r.w,h:r.h}));
+const taskDefs=[
+{id:1,name:'إصلاح الأسلاك',room:'ELECTRICAL',x:640,y:565,done:false},
+{id:2,name:'رفع البيانات',room:'ADMIN',x:935,y:360,done:false},
+{id:3,name:'فحص العينة',room:'MEDBAY',x:245,y:130,done:false},
+{id:4,name:'تشغيل المحرك',room:'UPPER ENGINE',x:245,y:335,done:false},
+{id:5,name:'تنظيف الفلتر',room:'STORAGE',x:950,y:585,done:false}
+];
+let player={x:545,y:330,color:0,name:'i7',speed:205},bots=[],keys=new Set(),last=0,raf=0,role='crew',round=1,meeting=false, sabotage=false, finished=false;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function inside(x,y){return walk.some(r=>x>r.x+12&&x<r.x+r.w-12&&y>r.y+12&&y<r.y+r.h-12)}
+function canMove(x,y){const r=13;return [[-r,0],[r,0],[0,-r],[0,r],[-r*.7,-r*.7],[r*.7,r*.7],[-r*.7,r*.7],[r*.7,-r*.7]].every(([a,b])=>inside(x+a,y+b))}
+function nearestTask(){return taskDefs.filter(t=>!t.done).sort((a,b)=>dist(player,a)-dist(player,b))[0]}
+function roomAt(x,y){return rooms.find(r=>x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h)?.name||'HALLWAY · الممر'}
+function makeBots(){bots=names.slice(1).map((name,i)=>({name,color:i+1,x:[465,630,850,230,470][i],y:[300,365,365,550,590][i],tx:0,ty:0,wait:Math.random()*2,alive:true}));bots.forEach(setTarget)}
+function setTarget(b){const r=walk[Math.floor(Math.random()*walk.length)];b.tx=r.x+r.w*(.25+Math.random()*.5);b.ty=r.y+r.h*(.25+Math.random()*.5)}
+function drawCrew(x,y,color,name,me=false,phase=0){
+ ctx.save();ctx.translate(x,y+Math.sin(phase)*2);
+ // Backpack
+ ctx.fillStyle='#27313c';ctx.beginPath();ctx.roundRect(-18,-12,12,27,6);ctx.fill();
+ // Body silhouette
+ ctx.fillStyle=colors[color];ctx.strokeStyle=me?'#fff':'#10151c';ctx.lineWidth=me?3:2;
+ ctx.beginPath();ctx.moveTo(-12,17);ctx.lineTo(-14,-8);ctx.quadraticCurveTo(-14,-24,0,-25);ctx.quadraticCurveTo(16,-25,16,-8);ctx.lineTo(15,13);ctx.quadraticCurveTo(13,22,6,20);ctx.lineTo(3,17);ctx.lineTo(-2,20);ctx.quadraticCurveTo(-10,22,-12,17);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#a8d9eb';ctx.strokeStyle='#263847';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-1,-17,19,11,5);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#fff';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText(name,0,-34);ctx.restore()
+}
+function drawMap(){
+ ctx.clearRect(0,0,W,H);ctx.fillStyle='#17212b';ctx.fillRect(0,0,W,H);
+ // floor grid
+ ctx.strokeStyle='#202c37';ctx.lineWidth=1;for(let x=0;x<W;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ // corridor floor
+ ctx.fillStyle='#34404b';paths.forEach(r=>ctx.fillRect(r.x,r.y,r.w,r.h));
+ // room floors and walls
+ rooms.forEach((r,i)=>{ctx.fillStyle=i%2?'#3a4651':'#404b57';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeStyle='#8794a2';ctx.lineWidth=7;ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.fillStyle='#e2e7ed';ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillText(r.name.split(' · ')[0],r.x+r.w/2,r.y+25);ctx.fillStyle='#7d8996';ctx.font='12px system-ui';ctx.fillText(r.name.split(' · ')[1]||'',r.x+r.w/2,r.y+43)});
+ // door gaps / corridor thresholds
+ ctx.fillStyle='#34404b';[[285,125,15,25],[285,335,15,25],[285,555,15,25],[480,505,24,15],[665,505,24,15],[785,355,15,25],[700,125,15,25]].forEach(a=>ctx.fillRect(...a));
+ // furniture
+ ctx.fillStyle='#65717d';ctx.strokeStyle='#202a34';ctx.lineWidth=3;
+ [[470,285,160,75],[435,385,65,28],[640,385,65,28],[140,95,70,35],[845,350,80,35],[605,565,65,30],[845,565,80,35]].forEach(([x,y,w,h])=>{ctx.beginPath();ctx.roundRect(x,y,w,h,9);ctx.fill();ctx.stroke()});
+ // task stations
+ taskDefs.forEach(t=>{if(t.done)return;ctx.fillStyle='#f0d46e';ctx.beginPath();ctx.arc(t.x,t.y,11,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#302b1a';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#141820';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('!',t.x,t.y+4)});
+ if(sabotage){ctx.fillStyle='#e34b53';ctx.globalAlpha=.15;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;ctx.fillStyle='#ffb2b2';ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillText('⚠ تخريب في المحطة',W/2,35)}
+ bots.forEach(b=>{if(b.alive)drawCrew(b.x,b.y,b.color,b.name,false,performance.now()/220+b.color)});
+ drawCrew(player.x,player.y,player.color,player.name,true,performance.now()/220);
+ // proximity ring
+ const t=nearestTask();if(t&&dist(player,t)<62){ctx.strokeStyle='#f5df85';ctx.lineWidth=3;ctx.beginPath();ctx.arc(t.x,t.y,20,0,Math.PI*2);ctx.stroke()}
+}
+function update(dt){
+ let dx=(keys.has('right')?1:0)-(keys.has('left')?1:0),dy=(keys.has('down')?1:0)-(keys.has('up')?1:0);
+ if(dx||dy){const l=Math.hypot(dx,dy);dx=dx/l;dy=dy/l;const nx=player.x+dx*player.speed*dt,ny=player.y+dy*player.speed*dt;if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny}
+ bots.forEach(b=>{if(!b.alive)return;const d=Math.hypot(b.tx-b.x,b.ty-b.y);if(d<8||b.wait>0){b.wait-=dt;if(b.wait<=0)setTarget(b);return}const nx=b.x+(b.tx-b.x)/d*65*dt,ny=b.y+(b.ty-b.y)/d*65*dt;if(canMove(nx,b.y))b.x=nx;if(canMove(b.x,ny))b.y=ny;});
+ const room=roomAt(player.x,player.y);$('roomName').textContent=room;
+}
+function loop(now){if(finished)return;const dt=Math.min(.04,(now-last)/1000||0);last=now;update(dt);drawMap();raf=requestAnimationFrame(loop)}
+function renderTasks(){const box=$('tasks');box.replaceChildren();taskDefs.forEach(t=>{const row=document.createElement('div');row.className='task'+(t.done?' done':'');const span=document.createElement('span');span.textContent=(t.done?'✓ ':'○ ')+t.name;row.append(span);if(!t.done){const b=document.createElement('button');b.textContent='اذهب';b.onclick=()=>{player.x=t.x+(t.x<550?28:-28);player.y=t.y+35;msg('وصلت قرب '+t.name+'. اضغط E للتفاعل.');};row.append(b)}box.append(row)});const n=taskDefs.filter(t=>t.done).length;$('taskCount').textContent=n+' / '+taskDefs.length+' مكتملة'}
+function renderPlayers(){const box=$('players');box.replaceChildren();[{name:'i7 (أنت)',color:0,alive:true},...bots].forEach(p=>{const row=document.createElement('div');row.className='player';const s=document.createElement('i');s.className='swatch';s.style.background=colors[p.color];const n=document.createElement('span');n.textContent=p.name+(p.alive?'':' — خارج الجولة');row.append(s,n);box.append(row)})}
+function msg(s){$('status').textContent=s}
+function modal(title,text,buttons){$('modalTitle').textContent=title;$('modalText').textContent=text;const box=$('modalActions');box.replaceChildren();buttons.forEach(({label,fn,cls})=>{const b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.onclick=()=>{closeModal();fn()};box.append(b)});$('modal').classList.remove('hidden')}
+function closeModal(){$('modal').classList.add('hidden')}
+function interact(){
+ if(role==='impostor'){const b=bots.filter(x=>x.alive&&dist(player,x)<65).sort((a,b)=>dist(player,a)-dist(player,b))[0];if(!b){msg('اقترب من لاعب آخر لتنفيذ الإجراء.');return}modal('إقصاء لاعب','هل تريد إخراج '+b.name+' من الجولة؟',[{label:'إلغاء',fn:()=>{}},{label:'تأكيد',cls:'danger',fn:()=>{b.alive=false;renderPlayers();msg('تم إخراج '+b.name+' من الجولة.')}}]);return}
+ const t=taskDefs.filter(x=>!x.done&&dist(player,x)<58).sort((a,b)=>dist(player,a)-dist(player,b))[0];
+ if(!t){msg('لا توجد مهمة قريبة. اقترب من علامة ! الصفراء.');return}
+ modal(t.name,'اختر تنفيذ المهمة لإكمالها.',[{label:'إلغاء',fn:()=>{}},{label:'إكمال المهمة',cls:'primary',fn:()=>{t.done=true;renderTasks();msg('ممتاز! اكتملت مهمة '+t.name+'.');if(taskDefs.every(x=>x.done)){msg('اكتملت كل مهام الطاقم! فوز الطاقم في هذه الجولة التجريبية.');modal('فوز الطاقم','أنجزت جميع المهام.',[{label:'جولة جديدة',cls:'primary',fn:reset}])}}}])
+}
+function startMeeting(){meeting=true;keys.clear();modal('اجتماع طارئ','بدأ الاجتماع. اختر لاعباً للتصويت التجريبي، أو تخطَّ التصويت.',[...bots.filter(b=>b.alive).map(b=>({label:'تصويت '+b.name,fn:()=>{msg('تم تسجيل تصويتك على '+b.name+'.');$('phase').textContent='مرحلة الاجتماع — الجولة '+round}})),{label:'تخطي التصويت',fn:()=>msg('تم تخطي التصويت.')},{label:'العودة للمشي',cls:'primary',fn:()=>{meeting=false;msg('انتهى الاجتماع. أكمل جولتك.')}}])}
+function reset(){cancelAnimationFrame(raf);player={x:545,y:330,color:0,name:'i7',speed:205};taskDefs.forEach(t=>t.done=false);role='crew';round++;meeting=false;sabotage=false;finished=false;makeBots();renderTasks();renderPlayers();$('phase').textContent='مرحلة التجول — الجولة '+round;$('roleText').textContent='دورك: طاقم';msg('بدأت جولة جديدة.');last=performance.now();raf=requestAnimationFrame(loop)}
+$('use').onclick=interact;$('report').onclick=startMeeting;$('sabotage').onclick=()=>{if(role!=='impostor'){msg('التخريب متاح للمحتال فقط.');return}sabotage=!sabotage;msg(sabotage?'تم تفعيل التخريب التجريبي.':'تم إيقاف التخريب.');};
+$('role').onclick=()=>{role=role==='crew'?'impostor':'crew';$('roleText').textContent='دورك: '+(role==='crew'?'طاقم':'محتال');$('sabotage').disabled=role!=='impostor';msg(role==='impostor'?'أنت المحتال في وضع المعاينة. اقترب من لاعب واضغط E.':'عدت إلى دور الطاقم. أنجز المهام.');};
+$('reset').onclick=reset;
+window.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',W:'up',s:'down',S:'down',a:'left',A:'left',d:'right',D:'right'}[e.key];if(d){e.preventDefault();keys.add(d)}if(e.key.toLowerCase()==='e'&&!e.repeat){e.preventDefault();interact()}if(e.key==='Escape')closeModal()});
+window.addEventListener('keyup',e=>{const d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',W:'up',s:'down',S:'down',a:'left',A:'left',d:'right',D:'right'}[e.key];if(d)keys.delete(d)});
+window.addEventListener('blur',()=>keys.clear());
+document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(d)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys.delete(d)))});
+$('sabotage').disabled=true;makeBots();renderTasks();renderPlayers();last=performance.now();raf=requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
