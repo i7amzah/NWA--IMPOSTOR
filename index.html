@@ -32,7 +32,11 @@ async function roomView(){
  const {data,error}=await db.rpc('room_lobby'); if(error||!data)return false;
  detail('<h3>غرفة الانتظار</h3><p id="roomCode"></p><div id="roomPlayers"></div><button class="secondary" id="leaveRoom">مغادرة الغرفة</button>');
 
- $('roomCode').textContent='كود الغرفة: '+data.code;
+ let codeVisible=false;
+ const codeValue=document.createElement('strong');codeValue.textContent='••••••';codeValue.style.letterSpacing='3px';
+ const codeEye=document.createElement('button');codeEye.type='button';codeEye.className='secondary';codeEye.textContent='👁';codeEye.title='إظهار كود الغرفة للبث';codeEye.setAttribute('aria-label','إظهار كود الغرفة');
+ $('roomCode').replaceChildren(document.createTextNode('كود الغرفة: '),codeValue,codeEye);
+ codeEye.onclick=()=>{codeVisible=!codeVisible;codeValue.textContent=codeVisible?String(data.code):'••••••';codeEye.textContent=codeVisible?'🙈':'👁';codeEye.title=codeVisible?'إخفاء كود الغرفة':'إظهار كود الغرفة للبث';codeEye.setAttribute('aria-label',codeVisible?'إخفاء كود الغرفة':'إظهار كود الغرفة')};
  const copy=document.createElement('button');copy.className='secondary';copy.textContent='نسخ الكود';$('roomCode').after(copy);
  const notice=document.createElement('p');notice.setAttribute('role','status');copy.after(notice);
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(String(data.code));notice.textContent='تم نسخ الكود.'}catch(e){notice.textContent='تعذر النسخ، انسخ الكود الظاهر أعلاه.'}};
