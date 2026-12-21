@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id);function show(id){for(const x of ['intro
 function enter(user){player=user;show('menu');}
 $('play').onclick=async()=>{const {data}=await db.auth.getSession();if(data.session)enter(data.session.user);else show('account')};
 $('back').onclick=()=>show('intro');
-$('exit').onclick=async()=>{await db.auth.signOut();clearInterval(lobbyTimer);player=null;show('intro');$('details').replaceChildren()};
+$('exit').onclick=async()=>{await db.auth.signOut();clearInterval(lobbyTimer);clearInterval(matchTimer);matchTimer=null;player=null;show('intro');$('details').replaceChildren()};
 $('toggleAccount').onclick=()=>{registering=!registering;$('usernameLabel').hidden=!registering;$('accountTitle').textContent=registering?'إنشاء حساب':'تسجيل الدخول';$('login').textContent=registering?'إنشاء الحساب':'دخول';$('toggleAccount').textContent=registering?'لدي حساب':'إنشاء حساب';$('message').textContent=''};
 $('login').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value,username=$('username').value.trim().toLowerCase();const msg=$('message');if(!email||!password){msg.textContent='أدخل البريد وكلمة المرور.';return}if(registering&&(!/^[a-z0-9_]{3,24}$/.test(username))){msg.textContent='اسم المستخدم من 3 إلى 24 حرفاً إنجليزياً أو رقماً أو شرطة سفلية.';return}if(registering&&password.length<6){msg.textContent='كلمة المرور يجب أن تكون 6 أحرف على الأقل.';return} $('login').disabled=true;try{const result=registering?await db.auth.signUp({email,password,options:{data:{username}}}):await db.auth.signInWithPassword({email,password});if(result.error){msg.textContent=registering?'تعذر إنشاء الحساب. تحقق من البيانات أو جرّب اسماً آخر.':'تعذر الدخول. تحقق من البريد وكلمة المرور.';return}if(result.data.session){msg.textContent='';$('password').value='';enter(result.data.user)}else{msg.textContent='تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.'}}catch(e){msg.textContent='تعذر الاتصال بالخادم، حاول مجدداً.'}finally{$('login').disabled=false}};
 function detail(html){$('details').innerHTML=html}
@@ -50,9 +50,22 @@ async function matchView(){
  async function call(name,args={}){const {data,error}=await db.rpc(name,args);if(error||!data){$('matchMsg').textContent='تعذر تنفيذ العملية، حاول مجدداً.';return}await matchView()}
  for(const p of m.players||[]){const line=document.createElement('p');line.textContent=p.name+(p.alive?'':' — خارج الجولة')+(m.phase==='voting'&&p.voted?' — صوّت':'');area.append(line);
  if(m.phase==='voting'&&m.alive&&p.alive&&p.id!==player.id){const b=action('تصويت: '+p.name,()=>call('nwa_vote',{target_id:p.id}));b.disabled=(m.players||[]).some(x=>x.id===player.id&&x.voted)}}
- if(m.phase==='tasks'&&m.alive)action('اجتماع طارئ',()=>call('nwa_meeting'));
+ if(m.phase==='tasks'&&m.alive){
+ action('اجتماع طارئ',()=>call('nwa_meeting'));
+ if(m.role==='crew'){
+ const taskArea=document.createElement('div');area.append(taskArea);
+ db.rpc('nwa_task_list').then(({data:tasks,error})=>{
+ if(error||!tasks||!taskArea.isConnected)return;
+ const puzzles=[['كم يساوي 3 + 4؟',['5','7','9'],'7'],['اختر اللون الأزرق',['أحمر','أزرق','أخضر'],'أزرق'],['ما الرقم التالي: 2، 4، 6؟',['7','8','10'],'8']];
+ for(const t of tasks){const b=document.createElement('button');b.className='secondary';b.textContent='مهمة '+t.number+(t.done?' ✓':'');b.disabled=t.done;b.onclick=()=>{
+ const [question,answers,correct]=puzzles[t.number-1];const panel=document.createElement('div');const q=document.createElement('p');q.textContent=question;panel.append(q);
+ for(const a of answers){const choice=document.createElement('button');choice.className='secondary';choice.textContent=a;choice.onclick=async()=>{if(a!==correct){q.textContent='حاول مرة ثانية';return}const {data:ok,error}=await db.rpc('nwa_complete_task',{task_number:t.number});if(ok&&!error){panel.remove();b.disabled=true;b.textContent='مهمة '+t.number+' ✓';await matchView()}else q.textContent='تعذر إكمال المهمة'};panel.append(choice)}taskArea.replaceChildren(panel);
+ };taskArea.append(b)}
+ });
+ }
+ }
  if(m.phase==='voting'&&m.alive){const b=action('تخطي التصويت',()=>call('nwa_vote',{target_id:null}));b.disabled=(m.players||[]).some(x=>x.id===player.id&&x.voted)}
- if(m.phase==='finished')action('مغادرة المباراة',async()=>{const {error}=await db.rpc('leave_game_room');if(error)return;clearInterval(matchTimer);delete $('details').dataset.match;$('rooms').click()});
+ if(m.phase==='finished')action('مغادرة المباراة',async()=>{const {error}=await db.rpc('leave_game_room');if(error)return;clearInterval(matchTimer);matchTimer=null;delete $('details').dataset.match;$('rooms').click()});
  }
  if(!matchTimer)matchTimer=setInterval(matchView,2500);
  }finally{matchBusy=false}
